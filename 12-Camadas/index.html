@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mapa das Camadas — English From Zero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1a2f38;
+      --muted: #4a6670;
+      --paper: #f3faf8;
+      --card: #ffffff;
+      --line: #cfe4df;
+      --teal: #0d9488;
+      --teal-deep: #0f766e;
+      --coral: #e85d4c;
+      --sun: #f4b942;
+      --sky: #7ec8e3;
+      --done: #16a34a;
+      --locked: #94a3b8;
+      --shadow: 0 12px 40px rgba(26, 47, 56, 0.08);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Nunito", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, #ffe8a3 0%, transparent 55%),
+        radial-gradient(ellipse 70% 45% at 100% 0%, #9ad9ef 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 50% 100%, #a7f3d0 0%, transparent 45%),
+        linear-gradient(165deg, #e8f7f4 0%, #f7fbf9 45%, #fff6e8 100%);
+      background-attachment: fixed;
+    }
+
+    .wrap {
+      width: min(920px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2.5rem 0 4rem;
+    }
+
+    header.hero {
+      text-align: center;
+      margin-bottom: 2rem;
+      animation: rise 0.7s ease both;
+    }
+
+    .brand {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.4rem;
+      background: linear-gradient(120deg, var(--teal-deep), #0369a1 55%, var(--coral));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .tagline {
+      margin: 0 auto;
+      max-width: 34rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .progress-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.75rem;
+      animation: rise 0.7s ease 0.08s both;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .progress-top strong {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.15rem;
+    }
+
+    .progress-top span {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .bar {
+      height: 14px;
+      background: #e6f2ef;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--teal), #22c55e 70%, var(--sun));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .rules {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .chip {
+      background: #ecfdf8;
+      color: var(--teal-deep);
+      border: 1px solid #b6e9df;
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .chip.warm {
+      background: #fff7ed;
+      color: #c2410c;
+      border-color: #fed7aa;
+    }
+
+    .path {
+      display: grid;
+      gap: 1rem;
+      position: relative;
+    }
+
+    .path::before {
+      content: "";
+      position: absolute;
+      left: 28px;
+      top: 24px;
+      bottom: 24px;
+      width: 4px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--sky), var(--teal), var(--sun), var(--coral));
+      opacity: 0.35;
+      z-index: 0;
+    }
+
+    .layer {
+      position: relative;
+      z-index: 1;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      animation: rise 0.6s ease both;
+    }
+
+    .layer:nth-child(1) { animation-delay: 0.1s; }
+    .layer:nth-child(2) { animation-delay: 0.15s; }
+    .layer:nth-child(3) { animation-delay: 0.2s; }
+    .layer:nth-child(4) { animation-delay: 0.25s; }
+    .layer:nth-child(5) { animation-delay: 0.3s; }
+    .layer:nth-child(6) { animation-delay: 0.35s; }
+    .layer:nth-child(7) { animation-delay: 0.4s; }
+
+    .layer:hover { transform: translateY(-2px); }
+
+    .layer.current {
+      border-color: var(--coral);
+      box-shadow: 0 14px 36px rgba(232, 93, 76, 0.18);
+    }
+
+    .layer.done {
+      border-color: #86efac;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    }
+
+    .layer.locked {
+      opacity: 0.72;
+      filter: grayscale(0.15);
+    }
+
+    .layer-head {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0.9rem;
+      align-items: center;
+      padding: 1rem 1.1rem;
+      cursor: pointer;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+    }
+
+    .badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: white;
+      flex-shrink: 0;
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.12);
+    }
+
+    .layer[data-id="1"] .badge { background: linear-gradient(145deg, #38bdf8, #0284c7); }
+    .layer[data-id="2"] .badge { background: linear-gradient(145deg, #2dd4bf, #0d9488); }
+    .layer[data-id="3"] .badge { background: linear-gradient(145deg, #4ade80, #16a34a); }
+    .layer[data-id="4"] .badge { background: linear-gradient(145deg, #facc15, #ca8a04); }
+    .layer[data-id="5"] .badge { background: linear-gradient(145deg, #fb923c, #ea580c); }
+    .layer[data-id="6"] .badge { background: linear-gradient(145deg, #f472b6, #db2777); }
+    .layer[data-id="7"] .badge { background: linear-gradient(145deg, #34d399, #0f766e); }
+
+    .layer.done .badge {
+      background: linear-gradient(145deg, #4ade80, #15803d) !important;
+    }
+
+    .titles h2 {
+      margin: 0;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .titles p {
+      margin: 0.2rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.4rem 0.7rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-pill.atual { background: #ffe4e1; color: #c2410c; }
+    .status-pill.feita { background: #dcfce7; color: #166534; }
+    .status-pill.bloqueada { background: #f1f5f9; color: #64748b; }
+    .status-pill.aberta { background: #e0f2fe; color: #075985; }
+
+    .layer-body {
+      display: none;
+      padding: 0 1.15rem 1.25rem 1.15rem;
+      border-top: 1px dashed var(--line);
+    }
+
+    .layer.open .layer-body { display: block; animation: fade 0.3s ease; }
+
+    .example {
+      margin: 1rem 0;
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      background: #f8fafc;
+      border-left: 4px solid var(--teal);
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.05rem;
+      line-height: 1.55;
+    }
+
+    .example em {
+      font-style: normal;
+      color: var(--coral);
+      font-weight: 700;
+    }
+
+    .criteria {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1rem;
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .criteria label {
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-start;
+      padding: 0.7rem 0.85rem;
+      border-radius: 12px;
+      background: #f8fffd;
+      border: 1px solid #d7efe9;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .criteria label:hover { background: #ecfdf8; }
+
+    .criteria input {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin-top: 0.15rem;
+      accent-color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 0.7rem 1.15rem;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--coral), #f97316);
+      color: white;
+      box-shadow: 0 8px 20px rgba(232, 93, 76, 0.28);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      background: white;
+      color: var(--teal-deep);
+      border: 2px solid #99e0d4;
+    }
+
+    .btn-link {
+      background: transparent;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding-inline: 0.4rem;
+    }
+
+    .folder {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    .folder code {
+      background: #f1f5f9;
+      padding: 0.2rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    footer.note {
+      margin-top: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      animation: rise 0.7s ease 0.45s both;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translateX(-50%) translateY(120%);
+      background: var(--ink);
+      color: white;
+      padding: 0.85rem 1.2rem;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+      max-width: calc(100% - 2rem);
+      text-align: center;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 640px) {
+      .path::before { left: 22px; }
+      .badge { width: 44px; height: 44px; border-radius: 12px; font-size: 1rem; }
+      .layer-head { grid-template-columns: auto 1fr; }
+      .status-pill { grid-column: 2; justify-self: start; }
+      .folder { margin-left: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <p class="brand">English From Zero</p>
+      <p class="tagline">Mapa das camadas — use primeiro, nomeie depois. Marque o que já dominou e avance sem pressa.</p>
+    </header>
+
+    <section class="progress-panel" aria-label="Progresso geral">
+      <div class="progress-top">
+        <strong>Seu caminho</strong>
+        <span id="progressLabel">0 de 7 camadas</span>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="progressBar"></i></div>
+      <div class="rules">
+        <span class="chip">Uma peça por vez</span>
+        <span class="chip">Sem prazo</span>
+        <span class="chip warm">Camada 7 só no fim</span>
+      </div>
+    </section>
+
+    <div class="path" id="path" aria-label="Lista de camadas"></div>
+
+    <footer class="note">
+      Progresso salvo neste navegador (localStorage).<br />
+      Critério: falar e escrever <em>sem olhar</em> — não o calendário.<br />
+      Pasta: <code>12-Camadas/</code> · <a href="Como-avancar.md">Como avançar</a>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "efz-camadas-v1";
+
+    const LAYERS = [
+      {
+        id: 1,
+        title: "Palavras",
+        summary: "Só palavras. Nada de gramática.",
+        folder: "Camada-01-Palavras",
+        example: "house · drink · eat · sleep",
+        criteria: [
+          "Sei o significado das palavras do conjunto (tradutor ok)",
+          "Consigo ler e repetir em voz alta",
+          "Reconheço a palavra em cartão / recado"
+        ]
+      },
+      {
+        id: 2,
+        title: "Frases fixas",
+        summary: "Frases extremamente repetidas. O molde não muda.",
+        folder: "Camada-02-Frases-Fixas",
+        example: "I eat. · I drink. · I sleep.",
+        criteria: [
+          "Falo I + verbo do conjunto sem hesitar",
+          "A frase já sai pronta — não preciso “montar”",
+          "Li o conjunto em voz alta em 3 dias diferentes"
+        ]
+      },
+      {
+        id: 3,
+        title: "Trocar o objeto",
+        summary: "Trava o sujeito e o verbo. Muda só o objeto.",
+        folder: "Camada-03-Trocar-Objeto",
+        example: "I eat <em>bread</em>. · I eat <em>pizza</em>. · I eat <em>rice</em>.",
+        criteria: [
+          "Mantendo I eat ___, troco só a comida/objeto",
+          "Não invento sujeito nem verbo novo no mesmo treino",
+          "Faço 5 variações de memória"
+        ]
+      },
+      {
+        id: 4,
+        title: "Trocar o sujeito",
+        summary: "Mesmo verbo. Muda só quem faz a ação.",
+        folder: "Camada-04-Trocar-Sujeito",
+        example: "<em>I</em> eat. · <em>You</em> eat. · <em>We</em> eat.",
+        criteria: [
+          "Mantendo o mesmo verbo, troco I / You / We",
+          "Ainda não misturo troca de objeto + sujeito no mesmo bloco"
+        ]
+      },
+      {
+        id: 5,
+        title: "Trocar o verbo",
+        summary: "Sujeito fixo (I). Muda só a ação.",
+        folder: "Camada-05-Trocar-Verbo",
+        example: "I <em>eat</em>. · I <em>drink</em>. · I <em>sleep</em>.",
+        criteria: [
+          "Mantendo I ___, troco só o verbo do conjunto",
+          "As frases saem no piloto automático"
+        ]
+      },
+      {
+        id: 6,
+        title: "Trocar o objeto de novo",
+        summary: "Mesma lógica, em outro molde.",
+        folder: "Camada-06-Trocar-Objeto-De-Novo",
+        example: "I study <em>English</em>. · I study <em>Math</em>.",
+        criteria: [
+          "Novo molde (ex.: I study ___) com uma peça só",
+          "Consigo explicar: “eu + verbo + coisa”"
+        ]
+      },
+      {
+        id: 7,
+        title: "Nomear",
+        summary: "Só depois: “Ah… isso se chama Present Simple.”",
+        folder: "Camada-07-Nomear",
+        example: "Usar primeiro. <em>Nomear depois.</em>",
+        criteria: [
+          "Camadas 2–6 estão confortáveis",
+          "Entendo que o nome é só um rótulo — continuo praticando moldes"
+        ]
+      }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function defaultState() {
+      const criteria = {};
+      const done = {};
+      LAYERS.forEach((l) => {
+        done[l.id] = false;
+        criteria[l.id] = l.criteria.map(() => false);
+      });
+      return { done, criteria, openId: 1 };
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+
+    function highestUnlocked() {
+      let unlocked = 1;
+      for (let i = 1; i <= 7; i++) {
+        if (state.done[i]) unlocked = Math.min(7, i + 1);
+        else break;
+      }
+      return unlocked;
+    }
+
+    function currentLayer() {
+      for (let i = 1; i <= 7; i++) {
+        if (!state.done[i]) return i;
+      }
+      return 7;
+    }
+
+    function allCriteriaChecked(id) {
+      return state.criteria[id].every(Boolean);
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function updateProgress() {
+      const doneCount = LAYERS.filter((l) => state.done[l.id]).length;
+      document.getElementById("progressLabel").textContent = `${doneCount} de 7 camadas`;
+      document.getElementById("progressBar").style.width = `${(doneCount / 7) * 100}%`;
+    }
+
+    function render() {
+      const path = document.getElementById("path");
+      const unlocked = highestUnlocked();
+      const current = currentLayer();
+      path.innerHTML = "";
+
+      LAYERS.forEach((layer) => {
+        const isDone = state.done[layer.id];
+        const isLocked = layer.id > unlocked;
+        const isCurrent = layer.id === current && !LAYERS.every((l) => state.done[l.id]);
+        const isOpen = state.openId === layer.id;
+
+        const card = document.createElement("article");
+        card.className = "layer";
+        card.dataset.id = layer.id;
+        if (isDone) card.classList.add("done");
+        if (isLocked) card.classList.add("locked");
+        if (isCurrent) card.classList.add("current");
+        if (isOpen) card.classList.add("open");
+
+        let pillClass = "aberta";
+        let pillText = "Disponível";
+        if (isDone) { pillClass = "feita"; pillText = "Concluída"; }
+        else if (isLocked) { pillClass = "bloqueada"; pillText = "Bloqueada"; }
+        else if (isCurrent) { pillClass = "atual"; pillText = "Atual"; }
+
+        const criteriaHtml = layer.criteria.map((text, idx) => `
+          <label>
+            <input type="checkbox" data-layer="${layer.id}" data-idx="${idx}" ${state.criteria[layer.id][idx] ? "checked" : ""} ${isLocked ? "disabled" : ""} />
+            <span>${text}</span>
+          </label>
+        `).join("");
+
+        const canComplete = !isDone && !isLocked && allCriteriaChecked(layer.id);
+
+        card.innerHTML = `
+          <button class="layer-head" type="button" aria-expanded="${isOpen}" data-toggle="${layer.id}">
+            <span class="badge" aria-hidden="true">${isDone ? "✓" : String(layer.id).padStart(2, "0")}</span>
+            <div class="titles">
+              <h2>Camada ${layer.id} — ${layer.title}</h2>
+              <p>${layer.summary}</p>
+            </div>
+            <span class="status-pill ${pillClass}">${pillText}</span>
+          </button>
+          <div class="layer-body">
+            <div class="example">${layer.example}</div>
+            <ul class="criteria">${criteriaHtml}</ul>
+            <div class="actions">
+              ${isDone
+                ? `<button class="btn btn-ghost" type="button" data-undo="${layer.id}">Desmarcar conclusão</button>`
+                : `<button class="btn btn-primary" type="button" data-complete="${layer.id}" ${canComplete ? "" : "disabled"}>
+                    Marcar camada como concluída
+                  </button>`
+              }
+              <a class="btn btn-link" href="${layer.folder}/">Abrir pasta</a>
+              <span class="folder"><code>${layer.folder}/</code></span>
+            </div>
+          </div>
+        `;
+
+        path.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    document.getElementById("path").addEventListener("click", (e) => {
+      const toggle = e.target.closest("[data-toggle]");
+      if (toggle) {
+        const id = Number(toggle.dataset.toggle);
+        if (id > highestUnlocked()) {
+          toast("Conclua a camada anterior primeiro.");
+          return;
+        }
+        state.openId = state.openId === id ? null : id;
+        saveState(state);
+        render();
+        return;
+      }
+
+      const complete = e.target.closest("[data-complete]");
+      if (complete) {
+        const id = Number(complete.dataset.complete);
+        if (!allCriteriaChecked(id)) return;
+        state.done[id] = true;
+        const next = Math.min(7, id + 1);
+        state.openId = next;
+        saveState(state);
+        render();
+        toast(id === 7 ? "Todas as camadas concluídas. Parabéns!" : `Camada ${id} concluída! Camada ${next} liberada.`);
+        return;
+      }
+
+      const undo = e.target.closest("[data-undo]");
+      if (undo) {
+        const id = Number(undo.dataset.undo);
+        state.done[id] = false;
+        // also un-complete later layers for consistency
+        for (let i = id + 1; i <= 7; i++) state.done[i] = false;
+        state.openId = id;
+        saveState(state);
+        render();
+        toast(`Camada ${id} reaberta. Camadas seguintes foram desbloqueadas de novo.`);
+      }
+    });
+
+    document.getElementById("path").addEventListener("change", (e) => {
+      const input = e.target;
+      if (input.matches("input[type=checkbox][data-layer]")) {
+        const id = Number(input.dataset.layer);
+        const idx = Number(input.dataset.idx);
+        state.criteria[id][idx] = input.checked;
+        saveState(state);
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
